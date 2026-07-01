@@ -11,14 +11,12 @@ All tools return {"ok": bool, ...}.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import sqlite3
 import sys
 import time
 from pathlib import Path
-from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
@@ -32,7 +30,6 @@ from agent.captions import (  # noqa: E402
     resolve_publish_caption,
 )
 from agent import news_image as ni  # noqa: E402
-from agent import stylize as st  # noqa: E402
 from agent import stylize_async as sta  # noqa: E402
 from agent import vision_check as vc  # noqa: E402
 from agent import wikimedia as wm  # noqa: E402
@@ -264,7 +261,6 @@ def set_draft_status(draft_id: int, status: str, edit_text: str = "") -> dict:
 def send_draft_dm(draft_id: int) -> dict:
     """Send the draft (photo + caption + 'reply yes/edit/skip' tail) to the operator.
     Persists tg_message_id on the draft row. Returns {ok, telegram_message_id}."""
-    from agent.telegram import send_draft_dm as _send_draft, send_text  # local import to avoid load if unused
     _env.load()
     with _db() as conn:
         draft = conn.execute(

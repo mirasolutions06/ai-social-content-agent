@@ -18,6 +18,22 @@ account or niche.
 
 </div>
 
+## At a glance
+
+This repo is the reusable engine for an AI-assisted social media workflow. It
+drafts posts, prepares imagery, asks a human for approval, and only publishes
+after approval. Use it as a starter for a niche account, brand channel, or
+client-specific content workflow.
+
+| Path | What it contains |
+|---|---|
+| `scripts/agent_mcp.py` | MCP tool server for drafts, approval, imagery, and publishing. |
+| `scripts/agent/` | Image sourcing, captions, Telegram, Instagram, and safety helpers. |
+| `config.example.json` | Safe starter config for voice, account, schedule, and media settings. |
+| `ARCHITECTURE.md` | How the queue, approval gate, image jobs, and tools fit together. |
+| `RUNBOOK.md` | Setup and operating checklist. |
+| `scripts/tests/` | No-secret tests for captions, image normalization, fallbacks, and checks. |
+
 ## Why
 
 "Automate my socials" usually means handing a bot your account and hoping. This
