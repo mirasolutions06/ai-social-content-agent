@@ -1,0 +1,28 @@
+{
+  "account": {
+    "name": "your-account-handle",
+    "platform": "instagram",
+    "niche": "what this account posts: a product brand, a news page, lifestyle, sports, etc."
+  },
+  "voice": {
+    "style": "punchy, high-energy, on-brand",
+    "rules": [
+      "stay on-brand and on-topic for the account's niche",
+      "never invent facts about people or events"
+    ]
+  },
+  "content_sources": [
+    { "type": "rss", "url": "https://example.com/feed.xml" },
+    { "type": "manual", "note": "operator-supplied topics sent over Telegram" }
+  ],
+  "schedule": {
+    "poll_cron": "*/30 * * * *",
+    "draft_cron": "0 9,15,20 * * *",
+    "approval": "telegram",
+    "publish": "on_approval"
+  },
+  "image": {
+    "sources": ["search", "pexels", "wikimedia", "generate"],
+    "aspect": "4:5"
+  }
+}
