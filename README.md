@@ -1,79 +1,79 @@
+<div align="center">
+
 # AI Social Content Agent
 
-An approval-gated AI agent for content-driven accounts. It drafts posts, finds
-or generates the imagery, and sends every draft to you on Telegram. You approve,
-edit, or skip, and nothing publishes until you say so. The work isn't "generate
-a caption"; it's the operating system around it: state, an approval gate, async
-media jobs, image safety checks, deterministic fallbacks, and recovery when
-providers fail.
+**Let AI run your social. Keep the keys.** An approval-gated agent that drafts
+posts, generates the imagery, and publishes only after a human taps yes, for any
+account or niche.
 
-This is the reusable engine, built to be pointed at any account. Swap the voice,
-wire your content source, edit the schedule, and the same pipeline runs for a
-product brand, a news page, a portfolio, or any other niche. It runs locally, or
-on a VPS with a process manager for always-on posting. The live, deployed
-instance is
-[football-content-agent](https://github.com/mirasolutions06/football-content-agent)
-(running as [@mandemfchq](https://www.instagram.com/mandemfchq/)): the same
-approval-gated core, specialized for football.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/mirasolutions06/ai-social-content-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/mirasolutions06/ai-social-content-agent/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)
+![MCP tools](https://img.shields.io/badge/MCP%20tools-21-8A2BE2.svg)
+![Tests](https://img.shields.io/badge/tests-57-brightgreen.svg)
 
-## Architecture
+[Architecture](ARCHITECTURE.md) · [Runbook](RUNBOOK.md) · [Live instance](https://github.com/mirasolutions06/football-content-agent)
 
-Three layers you change independently: the **tool server** (this repo), the
-**agent runtime** that drives it (any MCP-capable brain), and the **schedule**
-that wakes it. Full detail in [ARCHITECTURE.md](ARCHITECTURE.md).
+<img src="docs/images/approval-flow.png" alt="Approval flow: a drafted post sent to Telegram with yes, edit, or skip; nothing publishes until approved" width="820">
+
+</div>
+
+## Why
+
+"Automate my socials" usually means handing a bot your account and hoping. This
+does the opposite: the agent does the work, but a human holds the publish button.
+It drafts a post, sources or generates the image, runs identity and relevance
+checks, and sends the draft to you on Telegram. You tap yes, edit, or skip.
+Nothing reaches the account until you say so.
+
+The interesting part was never "generate a caption." It was the operating system
+around it: state, an approval gate, async media jobs that do not block the agent,
+image safety checks, deterministic fallbacks when a provider fails, and recovery
+when a run is interrupted.
+
+## What it does
+
+| Capability | What you get |
+|---|---|
+| **Drafts to a queue** | Every post lands in a SQLite-backed queue with full state, never straight to the account. |
+| **Sources imagery** | Search, generation, and relevance/identity checks before anything AI-edited is used. |
+| **Human approval** | Each draft goes to Telegram for yes, edit, or skip. This is the whole point. |
+| **Async stylization** | Long image jobs run in the background so the agent never blocks. |
+| **Deterministic fallbacks** | When a provider fails, a run degrades to a safe composite instead of dying. |
+| **Publishes on approval** | Instagram Graph API, only once you have said yes. |
+
+**21 MCP tools** covering drafts, approval and delivery, imagery, stylization,
+publishing, and read-only state. The tool layer is model-swappable and runs behind
+any MCP-capable agent runtime.
+
+## How it works
 
 ```mermaid
 flowchart TD
-    Cron["Scheduler (cron / timers)"] --> Runtime["Agent runtime (any MCP brain)"]
+    Cron["Scheduler / operator"] --> Runtime["Agent runtime (any MCP brain)"]
     Runtime --> MCP["FastMCP tool server (this repo)"]
     MCP --> Sources["Image sources: search, generation, stock"]
     MCP --> DB[("SQLite state")]
     Sources --> Vision["Relevance + identity checks"]
-    Vision --> Draft["Draft row + Telegram preview"]
+    Vision --> Draft["Draft + Telegram preview"]
     Draft --> Approval{"Human: yes / edit / skip"}
     Approval -->|yes| Job["Async stylize job"]
     Approval -->|edit| Draft
     Approval -->|skip| DB
-    Job --> Queue["Queue dir: image, caption, meta"]
-    Queue --> Publish["Optional publish (Instagram Graph API)"]
+    Job --> Publish["Optional publish (Instagram)"]
 ```
 
-A human approves every draft before anything publishes.
-
-## What it does
-
-- **Drafts content** into a SQLite-backed queue with full state.
-- **Sources imagery** via search, generation, and relevance/identity checks
-  before anything AI-edited is used.
-- **Human-in-the-loop approval**: every draft goes to Telegram for yes, edit, or
-  skip before it can publish.
-- **Async stylization jobs** so long image calls never block the agent.
-- **Deterministic fallbacks** when providers fail, so a run degrades instead of
-  dying.
-- **Publishes** to Instagram (Graph API) only on approval.
-
-## Tool surface
-
-A FastMCP stdio server exposing **21 tools** covering drafts (`save_draft`,
-`get_draft`, `pending_drafts`, `set_draft_status`), approval and delivery
-(`send_draft_dm`, `send_text_message`, `deliver_styled_preview`,
-`recaption_styled_draft`), imagery (`search_news_images_top_n`,
-`download_image_url`, `assess_image_relevance`, `generate_brand_image`,
-`search_wiki_image`, `search_pexels`), stylization
-(`stylize_image`, `check_stylize`, `publish_raw_to_queue`), publishing
-(`publish_to_instagram`, `refresh_ig_token`, `ig_whoami`), and read-only state
-(`query_db`). The tool layer is model-swappable and runs behind any MCP-capable
-agent runtime.
+Three layers you change independently: the tool server (this repo), the agent
+runtime that drives it, and the schedule that wakes it. Full detail in
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Quick start
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 make install
-make test
+make test          # 57 tests, no live secrets needed
 cp .env.example .env
-make db-init
 ```
 
 To run the MCP server locally:
@@ -82,22 +82,27 @@ To run the MCP server locally:
 AGENT_DATA_DIR="$PWD/.data" python3 scripts/agent_mcp.py
 ```
 
-Real provider calls require environment variables in `.env`. Tests require no
-live secrets.
-
 ## Configure it for your account
 
-Copy `config.example.json` to `config.json` and edit the account, voice, content
-sources, schedule, and image settings for your niche. Then fill `.env` with the
-provider keys you use, wire the tool server to an MCP runtime and a scheduler,
-and run it locally or on a VPS for always-on posting. Step by step in
-[RUNBOOK.md](RUNBOOK.md).
+Copy `config.example.json` to `config.json` and set your account, voice, content
+sources, schedule, and image settings. Wire the tool server to an MCP runtime and
+a scheduler, and run it locally or on a VPS. Step by step in [RUNBOOK.md](RUNBOOK.md).
 
-## Secrets
+## Seen in production
 
-Credentials never live in the repo. Keep them in `.env` locally, or in a server
-environment file (referenced by `AGENT_ENV_FILE`) outside git. No live
-hostnames, IPs, or chat IDs are committed.
+The live, deployed instance is
+[football-content-agent](https://github.com/mirasolutions06/football-content-agent),
+running as [@mandemfchq](https://www.instagram.com/mandemfchq/): the same
+approval-gated core, specialized for football.
+
+## Built with
+
+Python · [MCP](https://modelcontextprotocol.io) (FastMCP) · SQLite · Telegram Bot
+API · Instagram Graph API · pluggable image providers.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Use it, fork it, point it at your own account.
 
 ## Contact
 
