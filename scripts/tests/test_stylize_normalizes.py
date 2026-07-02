@@ -60,7 +60,7 @@ def test_square_gen_output_is_normalized_to_4x5():
 
 
 def test_identity_mutation_falls_back_to_composite():
-    # Seedream changed the player → identity gate fails → deterministic composite of
+    # Seedream changed the subject -> identity gate fails -> deterministic composite of
     # the REAL photo, still exactly 4:5, never the mutated AI image.
     _patch((1024, 1536), identity_ok=False)
     res = st.stylize_for_publish(
@@ -94,10 +94,10 @@ def test_headline_color_threads_to_seedream():
         return Path(out)
 
     st.falimg.seedream_stylise = fake
-    st.make_overlay_phrase = lambda *a, **k: "GOAT"
+    st.make_overlay_phrase = lambda *a, **k: "ICONIC"
     st.same_subject = lambda *a, **k: {"same": True}
     st.stylize_for_publish(
-        draft_id=6, raw_image_path=_raw(), final_caption="GOAT\nlegend stuff",
+        draft_id=6, raw_image_path=_raw(), final_caption="ICONIC\nbig moment",
         event_summary="draft #6", headline_color="gold",
     )
     assert captured.get("color") == "gold", captured

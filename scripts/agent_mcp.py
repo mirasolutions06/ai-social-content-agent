@@ -287,7 +287,7 @@ def send_draft_dm(draft_id: int) -> dict:
         # Use send_text + sendPhoto separately would split the message; use the existing
         # helper that does sendPhoto with caption (no inline keyboard).
         from agent.telegram import send_photo
-        chat_id = int(_env.require("MJ_AGENT_CHAT_ID"))
+        chat_id = int(_env.require("AGENT_CHAT_ID"))
         resp = send_photo(draft["image_path"], body, chat_id=chat_id)
     except Exception as e:
         return {"ok": False, "error": str(e)}
@@ -321,10 +321,10 @@ def stylize_image(draft_id: int, headline_color: str = "orange") -> dict:
     """Kick off the AI stylise ASYNCHRONOUSLY (Seedream v4 via fal). Returns a job_id
     in <1s; the heavy work (~30-60s) runs in a worker thread so the MCP RPC doesn't
     time out. Edits the REAL approved photo into the Agent graphic (orange bold
-    headline up top, shadowed real background + glow, player in focus, 4:5).
+    headline up top, shadowed real background + glow, subject in focus, 4:5).
 
     headline_color - MIX BY MOMENT: pass **"orange"** (default, everyday/most posts),
-    **"gold"** for legacy / huge / record / GOAT moments, **"white"** for plain
+    **"gold"** for major / legacy moments, **"white"** for plain
     everyday takes. The brain chooses based on the story.
 
     Returns {ok, job_id, draft_id, status: 'queued', started: bool, poll_in_seconds}.
@@ -384,7 +384,7 @@ def publish_raw_to_queue(draft_id: int) -> dict:
     final_image = queue_dir / f"image{raw.suffix}"
     shutil.copyfile(raw, final_image)
     # Force IG-native 4:5 for photo passthroughs - but NOT a pre-designed graphic
-    # graphic (a deliberate 1080x1080 layout; a 4:5 crop would clip the XI columns).
+    # graphic (a deliberate square layout; a 4:5 crop could clip the design columns).
     # Gate on the validated `kind` column, not the brain-supplied image_source string.
     kind = (draft["kind"] or "").lower() if "kind" in draft.keys() else ""
     if kind != "graphic":
@@ -420,7 +420,7 @@ def deliver_styled_preview(draft_id: int) -> dict:
     if not draft or not draft["styled_path"]:
         return {"ok": False, "error": "draft not styled yet (call stylize_image first)"}
     _env.load()
-    chat_id = int(_env.require("MJ_AGENT_CHAT_ID"))
+    chat_id = int(_env.require("AGENT_CHAT_ID"))
     body = (
         f"✨ Queued: {draft['queued_path']}\n"
         f"Backend: {draft['image_source']}"

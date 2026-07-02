@@ -26,7 +26,7 @@ REQUIRED_KEYS = [
     "GEMINI_API_KEY",       # overlay phrase (gemini-2.5-flash) + same-subject identity QC
     "OPENAI_API_KEY",       # gpt-image-2 text-to-image for generate_brand_image (fallback)
     "AGENT_BOT_TOKEN",
-    "MJ_AGENT_CHAT_ID",
+    "AGENT_CHAT_ID",
 ]
 # Optional fallbacks: warn but do not fail.
 OPTIONAL_KEYS = ["BRAVE_API_KEY", "PEXELS_API_KEY"]

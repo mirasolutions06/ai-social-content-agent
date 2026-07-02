@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # scripts/tests/test_composite_overlay.py
 # The identity-SAFE fallback: composite the overlay onto the REAL approved photo
-# with code (no generative pass) so the player/kit can never mutate. Output must be
+# with code (no generative pass) so the subject can never mutate. Output must be
 # an exact-4:5 JPEG. Run: python3 scripts/tests/test_composite_overlay.py
 
 import sys

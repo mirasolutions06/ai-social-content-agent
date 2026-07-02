@@ -17,7 +17,7 @@ def test_fal_key_is_required():
 
 
 def test_core_keys_still_required():
-    for k in ("GEMINI_API_KEY", "AGENT_BOT_TOKEN", "MJ_AGENT_CHAT_ID"):
+    for k in ("GEMINI_API_KEY", "AGENT_BOT_TOKEN", "AGENT_CHAT_ID"):
         assert k in smoke.REQUIRED_KEYS, k
 
 

@@ -48,7 +48,7 @@ def assess(image_path: str | Path, expected: str) -> dict:
 
     expected: free-text description of what the image SHOULD contain.
               e.g. "a person holding the product", "a busy city street",
-              "Mikel Arteta on the touchline".
+              "the founder on stage".
 
     Returns a dict the agent can act on:
       verdict: "yes" → image fits; use it.
@@ -73,11 +73,11 @@ def assess(image_path: str | Path, expected: str) -> dict:
             "webp": "image/webp"}.get(ext, "image/jpeg")
 
     prompt = (
-        f'You are verifying a sports photo BEFORE it gets published. The post is about: "{expected}".\n'
-        f"Is the MAIN, central subject of THIS photo specifically that person/team? Be STRICT and FAIL-CLOSED:\n"
-        f"- Check the kit colours, club/country badge, and any visible name or shirt number to confirm identity.\n"
-        f"- Answer \"no\" if it shows a DIFFERENT player, a different club's or country's kit, a look-alike, a "
-        f"generic/unidentifiable player, a crowd, or anything off-subject.\n"
+        f'You are verifying a social post image BEFORE it gets published. The post is about: "{expected}".\n'
+        f"Is the MAIN, central subject of THIS photo specifically the expected person, product, place, or event? Be STRICT and FAIL-CLOSED:\n"
+        f"- Check visible labels, clothing, setting, faces, context, and any identifying details.\n"
+        f"- Answer \"no\" if it shows a different subject, a look-alike, a generic/unidentifiable subject, "
+        f"a crowd/background with no clear match, or anything off-topic.\n"
         f"- Only answer \"yes\" if you are clearly confident it is exactly \"{expected}\". When in ANY doubt, answer \"no\".\n"
         f"Reply ONLY with valid JSON (no markdown, no preamble):\n"
         f'{{"verdict":"yes" | "no" | "unclear","confidence":0.0,"reason":"<one short sentence naming what you actually see>"}}'
@@ -162,8 +162,8 @@ def _same_from_json(out: dict) -> bool:
 
 def same_subject(source_path: str | Path, styled_path: str | Path) -> dict:
     """Did the stylise PRESERVE identity? Compares the original photo (image 1) with
-    the stylised output (image 2): same person(s), face, and team kit? gpt-image-2's
-    ref-edit can hallucinate a different player - this catches it. Fail-closed:
+    the stylised output (image 2): same person, product, clothing, and key details?
+    Generative ref-edits can hallucinate a different subject - this catches it. Fail-closed:
     returns {ok, same: bool, reason} with same=False on any doubt or error."""
     sp, tp = Path(source_path), Path(styled_path)
     if not sp.exists() or not tp.exists():
@@ -181,9 +181,9 @@ def same_subject(source_path: str | Path, styled_path: str | Path) -> dict:
 
     prompt = (
         "Image 1 is an original photo of a real subject. Image 2 is a stylised/edited version "
-        "of it (colour grade + a text overlay added). Is the SAME person/people shown - same face(s), "
-        "same identity, same team kit/colours? Answer \"no\" if image 2 shows a DIFFERENT player, a "
-        "different face, or a different kit (the editor sometimes hallucinates a new person). Be strict.\n"
+        "of it (colour grade + a text overlay added). Is the SAME subject shown - same face(s), "
+        "same product, same clothing, and same key identifying details? Answer \"no\" if image 2 shows "
+        "a different face, product, outfit, or setting (the editor sometimes hallucinates a new subject). Be strict.\n"
         'Reply ONLY with JSON: {"same":true|false,"confidence":0.0,"reason":"<short>"}'
     )
     payload = {

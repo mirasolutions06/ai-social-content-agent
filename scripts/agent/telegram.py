@@ -35,7 +35,7 @@ def _build_keyboard(draft_id: int) -> dict:
 def send_draft_dm(image_path: str | Path, caption: str, draft_id: int, chat_id: int | None = None) -> dict:
     """Post a draft preview to the operator. Returns the Telegram API response dict."""
     _env.load()
-    chat_id = chat_id or int(_env.require("MJ_AGENT_CHAT_ID"))
+    chat_id = chat_id or int(_env.require("AGENT_CHAT_ID"))
     image_path = Path(image_path)
     if not image_path.exists():
         raise FileNotFoundError(f"image not found: {image_path}")
@@ -65,7 +65,7 @@ def send_draft_dm(image_path: str | Path, caption: str, draft_id: int, chat_id: 
 def send_text(text: str, chat_id: int | None = None, reply_to: int | None = None) -> dict:
     """Plain text message - used for 'send rewrite as a reply' prompts and simple acks."""
     _env.load()
-    chat_id = chat_id or int(_env.require("MJ_AGENT_CHAT_ID"))
+    chat_id = chat_id or int(_env.require("AGENT_CHAT_ID"))
     data = {"chat_id": str(chat_id), "text": text}
     if reply_to:
         data["reply_to_message_id"] = str(reply_to)
@@ -81,7 +81,7 @@ def send_text(text: str, chat_id: int | None = None, reply_to: int | None = None
 def set_reaction(message_id: int, emoji: str, chat_id: int | None = None) -> dict:
     """React to a message with an emoji (used to ack ✅/🗑 callbacks)."""
     _env.load()
-    chat_id = chat_id or int(_env.require("MJ_AGENT_CHAT_ID"))
+    chat_id = chat_id or int(_env.require("AGENT_CHAT_ID"))
     data = {
         "chat_id": str(chat_id),
         "message_id": str(message_id),
@@ -160,7 +160,7 @@ def send_photo(image_path: str | Path, caption: str = "",
                chat_id: int | None = None, reply_to: int | None = None) -> dict:
     """Plain photo send (no inline keyboard) - used for delivering the stylized post-approval preview."""
     _env.load()
-    chat_id = chat_id or int(_env.require("MJ_AGENT_CHAT_ID"))
+    chat_id = chat_id or int(_env.require("AGENT_CHAT_ID"))
     image_path = Path(image_path)
     if not image_path.exists():
         raise FileNotFoundError(f"image not found: {image_path}")

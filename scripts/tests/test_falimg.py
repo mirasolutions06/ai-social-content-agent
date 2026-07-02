@@ -58,7 +58,7 @@ def test_pins_flat_no_shadow_style():
     assert "NO drop shadow" in p and "FLAT" in p and "CONDENSED" in p
 
 
-def test_keeps_player_and_real_background():
+def test_keeps_subject_and_real_background():
     p = seedream_prompt("CHAOS")
     assert "do NOT change or replace" in p and "NOT flat black" in p and "TOP third" in p
 

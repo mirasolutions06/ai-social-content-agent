@@ -41,7 +41,7 @@ provider keys you actually use:
 cp .env.example .env
 ```
 
-- **Telegram bot token + your chat id** - approvals.
+- **Telegram bot token + `AGENT_CHAT_ID`** - approvals.
 - **FAL** - the stylization engine.
 - **Gemini** - overlay word + vision/identity checks.
 - **OpenAI** - text-to-image fallback (`generate_brand_image`).

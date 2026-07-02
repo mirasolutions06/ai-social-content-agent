@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # scripts/agent/stylize.py
-# Post-approval AI stylization: raw real photo + caption hot-take overlay → IG-ready graphic.
+# Post-approval AI stylization: raw real photo + caption overlay -> publish-ready graphic.
 #
 # Pipeline:
-#   1. make_overlay_phrase / overlay_from_caption → ONE dramatic clickbait-pundit word
+#   1. make_overlay_phrase / overlay_from_caption -> ONE dramatic editorial word
 #      (the caption's first line if it's a clean slug, else gemini-2.5-flash, banlist-filtered)
-#   2. stylize_for_publish  → Seedream v4 (fal) edits the REAL player photo:
+#   2. stylize_for_publish  -> Seedream v4 (fal) edits the REAL subject photo:
 #        a. aura-sr upscale the source if it's small, then Seedream v4 ref-edit
 #           (identity-safe, safety_checker off, orange headline up top)
 #        b. same_subject identity QC vs the approved photo
 #        c. composite_overlay - deterministic Pillow overlay on the REAL photo if fal
-#           fails or the QC says the player mutated (identity can't change)
+#           fails or the QC says the subject mutated (identity can't change)
 #
 # This is invoked from a worker thread by stylize_async.submit_job - the MCP
 # tool returns a job_id in <1s and this ~30-90s pipeline runs in the background.
@@ -54,8 +54,8 @@ OVERLAY_MAX_CHARS = 25
 _FIRST_SENTENCE_RE = re.compile(r"^([^.!?\n]{8,160}[.!?])", re.MULTILINE)
 _OVERLAY_CLEAN_RE = re.compile(r"[^A-Z0-9 \-!?]")
 
-# Words that punch down on individual players - never as overlays. If the LLM
-# returns one of these, fall back to the heuristic. Pundit-clickbait drama only.
+# Words that punch down on individuals - never as overlays. If the LLM returns
+# one of these, fall back to the heuristic. Editorial drama only.
 _OVERLAY_BANLIST = {
     "FRAUD", "EMBARRASSMENT", "DISGRACE", "PATHETIC", "DESTROYED",
     "RUINED", "BROKEN", "DEMOLISHED", "USELESS", "WORTHLESS",
@@ -90,13 +90,13 @@ def _heuristic_overlay(caption: str) -> str:
 
 _OVERLAY_SYSTEM_PROMPT = (
     "You write ONE-word overlay tags for social-media graphics. "
-    "Punchy, high-energy, clickbait-headline style.\n\n"
+    "Punchy, high-energy, editorial headline style.\n\n"
     "CRITICAL: Pick a word that fits THIS specific story. The example list below "
-    "is a TONE reference (clickbait-dramatic, never harsh) - NOT a vocabulary you "
+    "is a TONE reference (dramatic, never harsh) - NOT a vocabulary you "
     "must pick from. Coin a fresh word if the story calls for it.\n\n"
     "ONE WORD ONLY. All caps. Comment on the MOMENT, not the man.\n\n"
     "Tone reference (good - describes events with drama): "
-    "SCENES, BIBLICAL, CHAOS, MAYHEM, CARNAGE, COOKED, BOTTLED, MASTERCLASS, "
+    "SCENES, BIBLICAL, CHAOS, MAYHEM, CARNAGE, SPARK, SURGE, MASTERCLASS, "
     "CLINIC, COLLAPSE, COMEBACK, STUNNER, WONDERSTRIKE, GENERATIONAL, HISTORIC, "
     "ICONIC, EPIC, ABSURD, UNREAL, INSANE, WILD, DRAMA, THRILLER, STATEMENT, "
     "ROBBERY, HEARTBREAK, CLINICAL.\n\n"
@@ -107,8 +107,8 @@ _OVERLAY_SYSTEM_PROMPT = (
     "  Story: 'Brand pulls product after a recall' → RECALLED, PULLED, OVER\n"
     "  Story: 'Startup raises 100M in a day' → SCENES, HUGE, HISTORIC, UNREAL\n"
     "  Story: 'CEO steps down after a rough quarter' → AXED, EXIT, GONE\n"
-    "  Story: 'App hits number one overnight' → CLUTCH, STUNNER, ICONIC\n"
-    "  Story: 'VAR overrules clear penalty' → ROBBERY, SCANDAL\n"
+    "  Story: 'App hits number one overnight' → SURGE, STUNNER, ICONIC\n"
+    "  Story: 'Policy reversal shocks customers' → REVERSAL, DRAMA\n"
     "  Story: 'Rival rejects a 200M buyout offer' → AUDACIOUS, BOLD\n\n"
     "No verbs that need objects ('TAKE' bad, 'BIBLICAL' good). "
     "Output ONLY the single word. No quotes, no punctuation, no other text."
@@ -215,7 +215,7 @@ def overlay_from_caption(caption: str) -> str | None:
     return cleaned
 
 
-# Deterministic identity-SAFE stylise (fallback when the Seedream edit mutates a face).
+# Deterministic identity-SAFE stylise (fallback when the Seedream edit mutates the subject).
 # Condensed-bold first (bold editorial look), then plain bold, then PIL default.
 _FONT_CANDIDATES = (
     "/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Bold.otf",   # VPS - condensed
@@ -241,7 +241,7 @@ def composite_overlay(src_path: str | Path, overlay_word: str,
                       out_path: str | Path | None = None,
                       size: tuple[int, int] = (1080, 1350)) -> Path:
     """Identity-SAFE stylise: cover-fit the REAL photo to 4:5, apply a cinematic grade,
-    and composite the overlay word in the lower third - all in code. The face/kit are
+    and composite the overlay word in the lower third - all in code. The subject pixels are
     the exact source pixels, so they CANNOT mutate (unlike a generative ref-edit).
     Writes a 1080x1350 JPEG. Used as the fallback when the Seedream edit changes the subject."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
@@ -311,8 +311,8 @@ def stylize_for_publish(
       1. Seedream v4 (fal) ref-edit (4:5; aura-sr upscale first if the source is small)
          → same_subject identity check vs the approved photo
       2. composite_overlay - deterministic overlay on the REAL photo (identity can't
-         mutate). Used when Seedream fails OR the styled output changed the player.
-    gpt-image-2/Gemini are NOT used - they refuse celebrity photos or mutate identity.
+         mutate). Used when Seedream fails OR the styled output changed the subject.
+    gpt-image-2/Gemini are NOT used here - they may refuse likeness-sensitive photos or mutate identity.
     """
     raw_path = Path(raw_image_path)
     if not raw_path.exists():
@@ -329,11 +329,11 @@ def stylize_for_publish(
     queue_dir.mkdir(parents=True, exist_ok=True)
     final_image = queue_dir / "image.jpg"
 
-    # PRIMARY: Seedream v4 (fal) - edits the REAL player photo faithfully (identity-safe,
+    # PRIMARY: Seedream v4 (fal) - edits the REAL subject photo faithfully (identity-safe,
     # no celebrity block, safety checker off), upscales the source for sharpness, and
-    # renders the locked Agent look (orange bold headline up top, shadowed real background
-    # + glow, player in focus). gpt-image-2/Gemini are NOT used - they refuse celebrity
-    # photos or mutate identity. A cheap same-subject check guards against any drift, and
+    # renders the locked editorial look (bold headline up top, shadowed real background
+    # + glow, subject in focus). gpt-image-2/Gemini are NOT used here because they may
+    # refuse likeness-sensitive photos or mutate identity. A cheap same-subject check guards against any drift, and
     # the deterministic composite is the last-resort fallback if fal fails or mutates.
     use_composite = False
     fallback_reason = None

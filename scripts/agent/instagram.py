@@ -38,7 +38,7 @@ API_VERSION = "v21.0"
 # world-traversable data dir.
 DEFAULT_TOKEN_FILE = _env.data_dir() / ".ig" / "ig_token"
 
-# Keep the synchronous publish path comfortably under Hermes' 120s MCP RPC timeout.
+# Keep the synchronous publish path comfortably under the runtime's MCP RPC timeout.
 HTTP_TIMEOUT = 25.0
 
 

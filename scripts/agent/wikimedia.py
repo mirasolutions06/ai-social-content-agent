@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # scripts/agent/wikimedia.py
 # Wikimedia Commons image search via the MediaWiki action API.
-# Returns CC-licensed images of named players / stadiums / clubs with author attribution.
+# Returns CC-licensed images for named subjects with author attribution.
 #
 # All Commons content is freely licensed (CC-BY-SA, CC-BY, CC0, public domain).
 # When using a Commons image, the caller MUST credit the author + license - see

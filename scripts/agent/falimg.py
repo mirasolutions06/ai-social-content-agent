@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # scripts/agent/falimg.py
-# fal.ai image backends - the Agent FC stylise engine.
+# fal.ai image backends - the approval-gated social stylise engine.
 #
 # Why fal/Seedream: OpenAI gpt-image-2 and Google Gemini both REFUSE to edit photos
-# of famous players (safety system), and gpt-image-2 mutated identities (Messi→Neymar)
-# when it didn't refuse. ByteDance Seedream v4 (via fal) edits real-player photos
-# faithfully - it's built for identity preservation - and fal exposes
+# of public figures or likeness-sensitive subjects (safety system), and gpt-image-2
+# can mutate identities when it does not refuse. ByteDance Seedream v4 (via fal)
+# edits real-subject photos faithfully - it is built for identity preservation - and fal exposes
 # `enable_safety_checker: false`, so it doesn't block celebrities.
 #
 # Recipe: hi-res source -> aura-sr upscale (if small)
@@ -30,7 +30,7 @@ FAL_RUN = "https://fal.run/"
 SEEDREAM_EDIT = "fal-ai/bytedance/seedream/v4/edit"
 AURA_SR = "fal-ai/aura-sr"
 
-# Mix-by-moment headline colour: orange is the Agent default; gold for legacy/huge
+# Mix-by-moment headline colour: orange is the default; gold for major/legacy
 # moments, white for everyday takes. The agent can pass `color` to switch.
 DEFAULT_HEADLINE_COLOUR = "orange"
 
@@ -95,14 +95,14 @@ def upscale_if_small(img_bytes: bytes, min_side: int = 1400) -> bytes:
 
 
 def seedream_prompt(word: str, color: str = DEFAULT_HEADLINE_COLOUR) -> str:
-    """The locked Agent stylise prompt. `word` = the overlay slug; `color` = headline colour."""
+    """The locked social stylise prompt. `word` = the overlay slug; `color` = headline colour."""
     return (
         "Premium editorial social-media graphic, bold high-energy style. "
-        "Keep the player EXACTLY as in the photo: same face, same kit, do NOT change or replace "
-        "the person; sharp, well-lit, in clear focus, popping forward. KEEP the original background "
+        "Keep the main subject EXACTLY as in the photo: same face, product, clothing, and key details; "
+        "do NOT change or replace the subject; sharp, well-lit, in clear focus, popping forward. KEEP the original background "
         "but dark and cinematic: heavily shadowed, darkened, desaturated, softly blurred, strong "
-        "vignette, subtle glow behind the player, so the real scene stays visible but recedes and "
-        "the player is the focus. NOT flat black. "
+        "vignette, subtle glow behind the subject, so the real scene stays visible but recedes and "
+        "the subject is the focus. NOT flat black. "
         f'Headline: the single word "{word}" across the TOP third, in HEAVY ULTRA-BOLD CONDENSED '
         f"uppercase, FLAT solid {color} fill - NO drop shadow, NO 3D extrude, NO bevel, NO outline, "
         "NO gradient, NO glow on the letters. Clean heavy flat bold lettering in a bold editorial style "

@@ -7,8 +7,7 @@ separates three concerns so you can change any one without touching the others:
    image sourcing, stylization, approval, and publishing. Deterministic,
    testable, model-agnostic.
 2. **Runtime (the brain)** - a model-swappable, MCP-capable agent runtime that
-   decides *what* to post and calls the tools. Any MCP runtime works; the
-   reference deployment runs on a custom runtime (Hermes).
+   decides *what* to post and calls the tools. Any MCP runtime works.
 3. **Schedule (the crons)** - the triggers that wake the runtime: poll a content
    source, draft on a cadence, sweep for approvals. You edit these per account.
 
